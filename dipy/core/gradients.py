@@ -1057,7 +1057,7 @@ def _btens_to_params_2d(btens_2d, ztol):
     .. footbibliography::
 
     """
-    btens_2d[abs(btens_2d) <= ztol] = 0
+    btens_2d = np.where(np.abs(btens_2d) <= ztol, 0, btens_2d)
 
     evals = np.real(np.linalg.eig(btens_2d)[0])
     bval = np.sum(evals)
@@ -1086,10 +1086,13 @@ def _btens_to_params_2d(btens_2d, ztol):
         if abs(yyxx_diff) <= np.spacing(1):
             yyxx_diff = 0
 
-        b_eta = yyxx_diff / (2 * lambda_iso * bdelta + np.spacing(1))
-
-        if np.abs(b_eta) <= b_eta:
+        if bdelta == 0:
+            # b_eta is undefined for an isotropic b-tensor
             b_eta = 0
+        else:
+            b_eta = yyxx_diff / (2 * lambda_iso * bdelta)
+            if np.abs(b_eta) <= ztol:
+                b_eta = 0
 
     return float(bval), float(bdelta), float(b_eta)
 

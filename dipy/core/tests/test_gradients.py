@@ -708,6 +708,39 @@ def test_check_multi_b():
     npt.assert_(check_multi_b(gtab, 2, non_zero=False))
 
 
+def test_btens_to_params_asymmetric():
+    """b_eta must survive a round trip through params_to_btens, and the
+    input b-tensor must not be changed."""
+    for bval, bdelta, b_eta in [
+        (2000, 0.3, 0.2),
+        (1000, -0.5, 0.5),
+        (1000, 0.8, 0.9),
+        (1500, 0.6, 0.75),
+    ]:
+        btens = params_to_btens(bval, bdelta, b_eta)
+        btens[0, 1] = btens[1, 0] = 1e-12
+        btens_in = btens.copy()
+        out_bval, out_bdelta, out_b_eta = btens_to_params(btens)
+        npt.assert_almost_equal(out_bval[0], bval)
+        npt.assert_almost_equal(out_bdelta[0], bdelta)
+        npt.assert_almost_equal(out_b_eta[0], b_eta)
+        npt.assert_array_equal(btens, btens_in)
+
+
+def test_btens_to_params_isotropic_rotated():
+    """Rotating an isotropic b-tensor adds rounding noise to its eigenvalues;
+    b_eta must still be 0, since it is undefined when b_delta = 0."""
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        rot, _ = np.linalg.qr(rng.standard_normal((3, 3)))
+        bval = rng.uniform(100, 3000)
+        btens = rot @ params_to_btens(bval, 0, 0) @ rot.T
+        out_bval, out_bdelta, out_b_eta = btens_to_params(btens)
+        npt.assert_almost_equal(out_bval[0], bval, decimal=6)
+        npt.assert_equal(out_bdelta[0], 0)
+        npt.assert_equal(out_b_eta[0], 0)
+
+
 @set_random_number_generator()
 def test_btens_to_params(rng=None):
     """
