@@ -1069,7 +1069,7 @@ def perpendicular_directions(v, *, num=30, half=False):
     sina = np.sin(a)
 
     # Check if vector is not aligned to the x axis
-    if abs(v[0] - 1.0) > er:
+    if abs(abs(v[0]) - 1.0) > er:
         sq = np.sqrt(v[1] ** 2 + v[2] ** 2)
         psamples = np.array(
             [

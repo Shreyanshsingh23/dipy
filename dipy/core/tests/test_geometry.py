@@ -390,13 +390,14 @@ def test_compose_decompose_matrix(rng=None):
 def test_perpendicular_directions():
     num = 35
 
-    vectors_v = np.zeros((4, 3))
+    vectors_v = np.zeros((5, 3))
 
     for v in range(4):
         theta = random.uniform(0, np.pi)
         phi = random.uniform(0, 2 * np.pi)
         vectors_v[v] = sphere2cart(1.0, theta, phi)
     vectors_v[3] = [1, 0, 0]
+    vectors_v[4] = [-1, 0, 0]
 
     for vector_v in vectors_v:
         pd = perpendicular_directions(vector_v, num=num, half=False)
