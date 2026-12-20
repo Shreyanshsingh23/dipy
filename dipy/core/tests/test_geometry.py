@@ -310,6 +310,11 @@ def test_circumradius():
         np.sqrt(0.5),
         circumradius(np.array([0, 2, 0]), np.array([2, 0, 0]), np.array([0, 0, 0])),
     )
+    # collinear points: half the distance between the two furthest points
+    assert_array_almost_equal(
+        1.5,
+        circumradius(np.array([0, 0, 0]), np.array([1, 0, 0]), np.array([3, 0, 0])),
+    )
 
 
 def test_vec2vec_rotmat():
